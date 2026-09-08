@@ -1,0 +1,13 @@
+==================================================
+METROPOLITAN HOSPITAL NEUROLOGY CLINIC
+ELECTROENCEPHALOGRAM (EEG) REPORT
+==================================================
+PATIENT ID: PAT_1002
+AGE: 57
+GENDER: Female
+COGNITIVE SCORE: MMSE=27, MoCA=30
+CLINICAL STATE: Healthy
+--------------------------------------------------
+FINDINGS:
+Patient presents with mild complaints of fatigue. Overnight sleep EEG shows a well-organized background rhythm. Posterior dominant alpha rhythm is symmetric at 10.2 Hz. Stage N2 sleep was marked by abundant, symmetric sleep spindles at 13 Hz over central derivations (C3/C4). No focal slowing, epileptiform activity, or spikes observed. IMPRESSION: Normal sleep EEG for age.
+==================================================

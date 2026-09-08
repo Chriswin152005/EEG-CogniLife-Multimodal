@@ -1,0 +1,13 @@
+==================================================
+METROPOLITAN HOSPITAL NEUROLOGY CLINIC
+ELECTROENCEPHALOGRAM (EEG) REPORT
+==================================================
+PATIENT ID: PAT_1005
+AGE: 71
+GENDER: Female
+COGNITIVE SCORE: MMSE=13, MoCA=12
+CLINICAL STATE: Dementia
+--------------------------------------------------
+FINDINGS:
+Patient presents with moderate-to-severe cognitive decline. The background EEG reveals moderate-to-severe diffuse slowing. The alpha rhythm is poorly formed and replaced by high-amplitude generalized theta and delta activity at 4.7 Hz. Sleep spindles are severely attenuated to absent. IMPRESSION: Abnormal sleep EEG showing marked diffuse background slowing, consistent with a moderate dementia process.
+==================================================

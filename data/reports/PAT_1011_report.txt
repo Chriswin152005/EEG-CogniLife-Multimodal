@@ -1,0 +1,13 @@
+==================================================
+METROPOLITAN HOSPITAL NEUROLOGY CLINIC
+ELECTROENCEPHALOGRAM (EEG) REPORT
+==================================================
+PATIENT ID: PAT_1011
+AGE: 70
+GENDER: Male
+COGNITIVE SCORE: MMSE=26, MoCA=23
+CLINICAL STATE: MCI
+--------------------------------------------------
+FINDINGS:
+Referral due to subjective cognitive impairment. The awake portion of the EEG background shows mild diffuse slowing. The occipital alpha activity is slightly slowed at 8.8 Hz. During sleep transitions, generalized theta activity is occasionally prominent. Sleep spindles are present in central channels (C3/C4) but appear somewhat sparse and reduced in amplitude. IMPRESSION: Mild generalized background slowing, compatible with early cognitive changes.
+==================================================
