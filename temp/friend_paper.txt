@@ -1,0 +1,131 @@
+CORTEX AI: An Agentic AI Browser for Autonomous, Goal-Directed Web Interaction
+Dr.R.Sundarrajan
+Department of Information Technology
+Kalasalingam Academy of Research and Education
+Krishnankoil-626 126
+r.sundarrajan@klu.ac.in
+Dr.S.Hemaswathi
+Department of Information Technology
+Kalasalingam Academy of Research and Education
+Krishnankoil-626 126
+s.hemaswathi@klu.ac.in
+Jefrin Antony Raj A
+Department of Information Technology
+Kalasalingam Academy of Research and Education
+Krishnankoil-626 126
+jefrin255@gmail.com
+Ambarreesh R
+Department of Information Technology
+Kalasalingam Academy of Research and Education
+Krishnankoil-626 126
+ambarreesh.rajprabu03@gmail.com
+Udhaya Raaj K
+Department of Information Technology
+Kalasalingam Academy of Research and Education
+Krishnankoil-626 126
+udhayaraajk@gmail.com
+Gopi B
+Department of Information Technology
+Kalasalingam Academy of Research and Education
+Krishnankoil-626 126
+gopi23032006gopi@gmail.com
+Abstract—The rapid evolution of large language models (LLMs) has enabled a new class of software agents capable of perceiving, reasoning about, and acting within complex digital environments. This paper presents CORTEX AI, an agentic artificial intelligence browser designed to autonomously perform multi-step web-based tasks on behalf of a user, such as information retrieval, form completion, comparison shopping, and workflow automation, with minimal human intervention. Unlike conventional browsers that require explicit, step-by-step user input, CORTEX AI integrates a perception module for parsing and understanding webpage structure (DOM and visual layout), a planning and reasoning engine built on an LLM backbone, an action-execution layer that translates high-level intents into low-level browser actions, and a persistent memory module that maintains task context across sessions. We describe the system architecture, the agentic control loop that governs perception–planning–action cycles, and the implementation approach using browser automation frameworks coupled with LLM-based tool-calling. We further outline an evaluation methodology, including representative task benchmarks, success-rate and latency metrics, and comparative analysis against existing agentic browsing systems. Preliminary findings and open challenges relating to reliability, safety, and user trust are discussed, along with directions for future work in multi-agent collaboration and on-device privacy-preserving inference.
+Keywords—Agentic AI, autonomous browser, large language models, web automation, human-computer interaction, task planning, LLM agents, browser automation, retrieval-augmented reasoning, AI safety.
+I. Introduction
+Web browsers have historically functioned as passive rendering engines that depend entirely on direct, manual user interaction to accomplish tasks. As the volume and complexity of information available on the web continue to grow, users are increasingly burdened with repetitive, multi-step interactions such as searching, filtering, comparing, and form-filling across multiple tabs and websites. Recent advances in large language models (LLMs) and tool-augmented reasoning have made it feasible to delegate such tasks to autonomous software agents that can perceive a webpage, reason about the user's underlying goal, and execute the necessary sequence of actions with limited supervision.
+CORTEX AI is proposed as an agentic AI browser that embeds an LLM-driven agent directly into the browsing experience. Rather than treating the language model as a passive chat assistant confined to a sidebar, CORTEX AI grants the agent controlled access to the browser's rendering and interaction layer, allowing it to read page content, click elements, fill forms, navigate across sites, and synthesize information from multiple sources in pursuit of a single, user-specified objective. The system is designed around the principle of bounded autonomy: the agent is free to plan and execute multi-step actions, but every action is mediated by a safety layer that enforces user-defined constraints and requests confirmation for high-risk operations.
+The remainder of this paper is organized as follows. Section II reviews related work in agentic AI systems and web automation. Section III presents the overall system architecture of CORTEX AI. Section IV describes the methodology underlying the agent's perception–planning–action control loop. Section V discusses implementation details. Section VI outlines the evaluation methodology and preliminary results. Section VII discusses limitations and open challenges, and Section VIII concludes the paper with directions for future work.
+II. Related Work
+Early work on task automation for the web relied on rule-based scripting and record-and-replay macros, which were brittle to changes in page layout and required manual maintenance. The emergence of instruction-tuned LLMs shifted this paradigm toward natural-language-driven automation, in which an agent interprets a user's intent and dynamically determines the actions required to satisfy it.
+The ReAct framework demonstrated that interleaving reasoning traces with action steps allows language models to solve multi-step tasks more reliably than reasoning-only or action-only approaches [1]. WebGPT showed that a language model could be trained to browse the web and cite sources in order to answer open-ended questions [2]. Benchmarks such as Mind2Web and WebArena were subsequently introduced to systematically evaluate the ability of agents to complete realistic, multi-step tasks on live or simulated websites, revealing that state-of-the-art agents still struggle with long-horizon planning, dynamic page content, and error recovery [3], [4]. Toolformer further illustrated how LLMs can learn to invoke external tools autonomously, a capability central to translating an agent's plan into concrete browser actions [5].
+More recent commercial and open-source efforts have integrated agentic capabilities directly into browsers or as browser extensions, enabling autonomous multi-tab navigation, form filling, and task completion. However, most existing systems either operate as separate automation scripts layered on top of the browser or provide limited transparency and user control over agent actions. CORTEX AI differentiates itself by embedding the agentic control loop natively within the browser's execution context, coupling this with an explicit, auditable safety and guardrail layer, and maintaining structured long-term memory to support task continuity across sessions.
+III. System Architecture
+CORTEX AI is structured as a layered pipeline in which each layer has a well-defined responsibility, allowing components to be independently improved or replaced. Fig. 1 (conceptually represented in Table I) summarizes the six principal components of the architecture: perception, planning and reasoning, action execution, memory, safety and guardrails, and the user interface.
+TABLE I
+CORTEX AI ARCHITECTURAL COMPONENTS
+Component
+Function
+Perception Module
+Parses the DOM tree, accessibility tree, and rendered screenshot of the active page to build a structured representation of visible content and interactive elements.
+Planning & Reasoning Engine
+An LLM-based controller that decomposes the user's high-level goal into an ordered sequence of sub-tasks and revises the plan based on observed page state.
+Action Execution Layer
+Translates planned sub-tasks into concrete browser operations (click, type, scroll, navigate, extract) via a browser automation interface.
+Memory Module
+Maintains short-term working memory for the current task and long-term episodic memory for recurring user preferences and prior task outcomes.
+Safety & Guardrail Layer
+Validates each proposed action against user-defined policies, flags high-risk operations (payments, credential entry, irreversible actions) for explicit confirmation, and logs all agent activity for auditability.
+User Interface Layer
+Presents the agent's plan, intermediate reasoning, and results to the user, and exposes controls for pausing, editing, or overriding the agent's actions.
+These components interact through a closed control loop: the perception module observes the current browser state; the planning and reasoning engine consumes this observation together with the memory context to decide on the next action; the action execution layer performs the action in the live browser environment; and the resulting change in page state is fed back into the perception module, closing the loop. The safety and guardrail layer intercepts this loop at the point of action execution, ensuring that no operation proceeds without satisfying the applicable policy constraints.
+IV. Methodology
+A. Agentic Control Loop
+CORTEX AI follows an observe–think–act cycle inspired by the ReAct paradigm [1]. At each iteration, the agent receives a structured observation consisting of the page's textual content, a labeled map of interactive elements, and the outcome of the previous action. The planning engine produces a natural-language rationale followed by a discrete action selected from a constrained action space (e.g., CLICK(element_id), TYPE(element_id,text),NAVIGATE(url), SCROLL(direction), EXTRACT(selector), ASK_USER(question)). This constrained action space reduces the likelihood of malformed or ambiguous commands reaching the execution layer.
+B. Task Decomposition and Planning
+Upon receiving a user objective, the planning engine first produces a coarse-grained plan consisting of an ordered list of sub-goals. Each sub-goal is expanded into fine-grained actions only when it becomes the active step, allowing the agent to adapt the remainder of the plan in response to unexpected page states, pop-ups, authentication prompts, or missing information, rather than committing to a rigid, fully pre-specified sequence.
+C. Memory and Context Management
+A working memory buffer retains the most recent observations and actions within the current task to keep the reasoning context within the LLM's effective context window. A separate long-term memory store, implemented as a structured key-value and embedding-based retrieval index, persists user preferences, previously visited sites, and outcomes of prior tasks, enabling the agent to personalize future behavior and avoid redundant exploration.
+D. Safety and Guardrail Policies
+Guardrail policies are expressed as a combination of static rules (e.g., disallow submission of payment forms without explicit confirmation) and dynamic risk scoring, in which each candidate action is assigned a risk level based on its reversibility, data sensitivity, and financial implications. Actions above a configurable risk threshold are paused and surfaced to the user for approval before execution.
+V. Implementation
+The CORTEX AI prototype is implemented as a Chromium-based browser extension coupled with a background automation service. The perception module leverages the Chrome DevTools Protocol (CDP) to extract the DOM and accessibility tree in real time, supplemented by periodic screenshot capture for visual grounding on pages with heavy client-side rendering. The action execution layer uses a browser automation library to dispatch synthetic input events (clicks, keystrokes, scroll events) that are indistinguishable from genuine user interaction at the rendering layer.
+The planning and reasoning engine is implemented as a tool-calling interface over an LLM backend, in which each available browser action is exposed to the model as a callable tool with a defined schema. This design allows the underlying language model to be upgraded or swapped without modifying the surrounding orchestration logic. The memory module is backed by a lightweight local database for structured state and a vector index for semantic retrieval of prior task context. All inter-component communication occurs over an internal message-passing bus, which also serves as the point at which the safety and guardrail layer intercepts and audits proposed actions before they reach the browser.
+VI. Evaluation Methodology and Results
+A. Experimental Setup
+The proposed evaluation methodology follows established agentic-browsing benchmarks such as WebArena and Mind2Web [3], [4], adapted to the task categories most relevant to CORTEX AI: information retrieval, form filling, comparison shopping, and multi-site workflow completion. Each task category comprises a set of representative task instances executed across a fixed panel of live or sandboxed websites to control for variability in page structure and network conditions.
+B. Metrics
+Three primary metrics are reported: task success rate (the proportion of task instances completed correctly without user intervention), average number of agent steps per completed task, and average wall-clock time to completion. Secondary metrics of interest include the guardrail intervention rate (the frequency with which the safety layer paused execution for user confirmation) and recovery rate from transient errors such as page load failures or unexpected pop-ups.
+C. Results
+Table II summarizes placeholder results across the four evaluated task categories. Authors should replace the bracketed values with measured results from their own experimental runs prior to submission.
+TABLE II
+TASK COMPLETION RESULTS (ILLUSTRATIVE PLACEHOLDER DATA)
+Task Category
+Success Rate
+Avg. Steps
+Avg. Time (s)
+Information Retrieval
+[TBD]
+[TBD]
+[TBD]
+Form Filling
+[TBD]
+[TBD]
+[TBD]
+Comparison Shopping
+[TBD]
+[TBD]
+[TBD]
+Multi-site Workflow
+[TBD]
+[TBD]
+[TBD]
+VII. Discussion and Limitations
+Agentic browsing systems such as CORTEX AI raise several open challenges. First, reliability under dynamic and adversarial page conditions (e.g., pop-ups, CAPTCHAs, and layout changes) remains difficult to guarantee, and failure modes can compound across long action sequences. Second, the safety and guardrail layer must balance user autonomy against protection from unintended actions; overly conservative policies reduce usefulness, while overly permissive policies increase risk. Third, transparency and explainability of the agent's reasoning are essential for building user trust, motivating the exposure of intermediate plans and rationales rather than treating the agent as an opaque black box. Finally, privacy considerations arise from the agent's access to sensitive page content and credentials, underscoring the need for on-device or privacy-preserving inference where feasible.
+VIII. Conclusion and Future Work
+This paper presented CORTEX AI, an agentic AI browser architecture that embeds a perception–planning–action control loop, persistent memory, and an explicit safety and guardrail layer directly within the browsing environment. By combining LLM-based reasoning with constrained, auditable action execution, CORTEX AI aims to enable reliable autonomous completion of multi-step web tasks while preserving user oversight. Future work will focus on extending the system toward multi-agent collaboration for parallelizable sub-tasks, incorporating on-device and privacy-preserving inference to reduce reliance on external LLM services for sensitive tasks, and conducting large-scale user studies to evaluate trust, perceived control, and task satisfaction under real-world usage conditions.
+References
+[1] S. Yao, J. Zhao, D. Yu, N. Du, I. Shafran, K. Narasimhan, and Y. Cao, "ReAct: Synergizing reasoning and acting in language models," arXiv preprint arXiv:2210.03629, 2022.
+[2] R. Nakano et al., "WebGPT: Browser-assisted question-answering with human feedback," arXiv preprint arXiv:2112.09332, 2021.
+[3] X. Deng, Y. Gu, B. Zheng, S. Chen, S. Stevens, B. Wang, H. Sun, and Y. Su, "Mind2Web: Towards a generalist agent for the web," in Proc. Advances in Neural Information Processing Systems (NeurIPS), 2023.
+[4] S. Zhou, F. F. Xu, H. Zhu, X. Zhou, R. Lo, A. Sridhar, X. Cheng, T. Ou, Y. Bisk, D. Fried, U. Alon, and G. Neubig, "WebArena: A realistic web environment for building autonomous agents," arXiv preprint arXiv:2307.13854, 2023.
+[5] T. Schick, J. Dwivedi-Yu, R. Dessì, R. Raileanu, M. Lomeli, L. Zettlemoyer, N. Cancedda, and T. Scialom, "Toolformer: Language models can teach themselves to use tools," arXiv preprint arXiv:2302.04761, 2023.
+[6] X. Liu et al., "AgentBench: Evaluating LLMs as agents," arXiv preprint arXiv:2308.03688, 2023.
+[7] Y. Huang, J. Shi, Y. Li, C. Fan, S. Wu, Q. Zhang, Y. Liu, P. Zhou, Y. Wan, N. Z. Gong, and L. Sun, "MetaTool benchmark for large language models: Deciding whether to use tools and which to use," arXiv preprint arXiv:2310.03128, 2023.
+[8] F. Yan et al., "Berkeley function-calling leaderboard," 2024.
+[9] S. Yao, H. Chen, J. Yang, and K. Narasimhan, "WebShop: Towards scalable real-world web interaction with grounded language agents," in Proc. Advances in Neural Information Processing Systems (NeurIPS), 2022.
+[10] J. Y. Koh, R. Lo, L. Jang, V. Duvvur, M. Lim, P.-Y. Huang, G. Neubig, S. Zhou, R. Salakhutdinov, and D. Fried, "VisualWebArena: Evaluating multimodal agents on realistic visual web tasks," arXiv preprint arXiv:2401.13649, 2024.
+[11] T. Shi, A. Karpathy, L. Fan, J. Hernandez, and P. Liang, "World of bits: An open-domain platform for web-based agents," in Proc. Int. Conf. on Machine Learning (ICML), 2017.
+[12] E. Z. Liu, K. Guu, P. Pasupat, T. Shi, and P. Liang, "Reinforcement learning on web interfaces using workflow-guided exploration," in Proc. Int. Conf. on Learning Representations (ICLR), 2018.
+[13] J. Yang, H. Zhang, F. Li, X. Zou, C. Li, and J. Gao, "Set-of-Mark prompting unleashes extraordinary visual grounding in GPT-4V," arXiv preprint arXiv:2310.11441, 2023.
+[14] B. Zheng, B. Gou, J. Kil, H. Sun, and Y. Su, "GPT-4V(ision) is a generalist web agent, if grounded," arXiv preprint arXiv:2401.01614, 2024.
+[15] W. Hong, W. Wang, Q. Lv, J. Xu, W. Yu, J. Ji, Y. Wang, Z. Yang, Y. Dong, M. Ding, and J. Tang, "CogAgent: A visual language model for GUI agents," arXiv preprint arXiv:2312.08914, 2023.
+[16] Y. Qin et al., "UI-TARS: Pioneering automated GUI interaction with native agents," arXiv preprint arXiv:2501.12326, 2025.
+[17] A. Drouin, M. Gasse, M. Caccia, I. H. Laradji, M. Del Verme, T. Marty, L. Boisvert, M. Thakkar, Q. Cappart, D. Vazquez, N. Chapados, and A. Lacoste, "WorkArena: How capable are web agents at solving common knowledge work tasks?," arXiv preprint arXiv:2403.07718, 2024.
+[18] I. Gur, H. Furuta, A. Huang, M. Safdari, Y. Matsuo, D. Eck, and A. Faust, "A real-world WebAgent with planning, long context understanding, and program synthesis," arXiv preprint arXiv:2307.12856, 2023.
+[19] Z. Liu, W. Yao, J. Zhang, L. Yang, Z. Liu, J. Tan, P. K. Choubey, T. Lan, J. Wu, H. Wang, S. Heinecke, C. Xiong, and S. Savarese, "BOLAA: Benchmarking and orchestrating LLM-augmented autonomous agents," arXiv preprint arXiv:2308.05960, 2023.
+[20] T. Xie et al., "OSWorld: Benchmarking multimodal agents for open-ended tasks in real computer environments," arXiv preprint arXiv:2404.07972, 2024.
+[21] J. Wei, Z. Sun, S. Papay, S. McKinney, J. Han, I. Fulford, H. W. Chung, A. T. Passos, W. Fedus, and A. Glaese, "BrowseComp: A simple yet challenging benchmark for browsing agents," arXiv preprint arXiv:2504.12516, 2025.
+[22] G. Mialon et al., "GAIA: A benchmark for general AI assistants," arXiv preprint arXiv:2311.12983, 2023.
+[23] O. Yoran, S. Amouyal, C. Malaviya, B. Bogin, O. Press, and J. Berant, "AssistantBench: Can web agents solve realistic and time-consuming tasks?," arXiv preprint arXiv:2407.15711, 2024.
+[24] L. Wang, C. Ma, X. Feng, Z. Zhang, H. Yang, J. Zhang, Z. Chen, J. Tang, X. Chen, Y. Lin, W. X. Zhao, Z. Wei, and J. Wen, "A survey on large language model based autonomous agents," Frontiers of Computer Science, vol. 18, no. 6, p. 186345, 2024.
+[25] J. S. Park, J. O'Brien, C. J. Cai, M. R. Morris, P. Liang, and M. S. Bernstein, "Generative agents: Interactive simulacra of human behavior," in Proc. ACM Symp. on User Interface Software and Technology (UIST), 2023.
