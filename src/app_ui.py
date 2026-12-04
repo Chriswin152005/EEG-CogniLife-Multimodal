@@ -216,6 +216,8 @@ with tab1:
             q10_score = 1 if "1 pt" in q10 else 0
 
             total_manual_mmse = q1_score + q2_score + q3_score + q4_score + q5_score + q6_score + q7_score + q8_score + q9_score + q10_score
+            live_stage = "Healthy" if total_manual_mmse >= 22 else ("MCI" if total_manual_mmse >= 17 else "Dementia")
+            st.info(f"**Live MMSE Score:** `{total_manual_mmse} / 27` → **{live_stage}** *(Healthy: 22–27 | MCI: 17–21 | Dementia: 0–16)*")
 
         run_btn = st.button("🔍 Run Full Diagnostic & Dietary Assessment", type="primary", use_container_width=True)
 
@@ -351,29 +353,68 @@ with tab1:
                 cv_color = "green"
                 cv_notes = "All lipid parameters (LDL, HDL, TG, Non-HDL) and BMI are within optimal cardioprotective ranges."
 
-            # Cognitive Staging Determination (Calibrated for Max 27 Pts)
-            if total_manual_mmse >= 22:
-                pred_stage = "Healthy"
+            # Cognitive Staging Determination
+            if data_source == "Select from Cohort Database" and features_df_path.exists():
+                reg_path = Path(PROCESSED_DIR) / "best_mmse_regressor.pkl"
+                clf_path = Path(PROCESSED_DIR) / "cognitive_staging_classifier.pkl"
+                tri_path = Path(PROCESSED_DIR) / "three_models_tri_modal.pkl"
+
+                if reg_path.exists() and clf_path.exists() and tri_path.exists():
+                    with open(reg_path, "rb") as f:
+                        reg_info = pickle.load(f)
+                    with open(clf_path, "rb") as f:
+                        clf_models = pickle.load(f)
+                    with open(tri_path, "rb") as f:
+                        tri_info = pickle.load(f)
+
+                    pat_row_num = pat_row.copy()
+                    pat_row_num["gender_numeric"] = 1 if gender == "Male" else 0
+                    tri_cols = tri_info["eeg_cols"] + tri_info["text_cols"] + tri_info["image_cols"] + tri_info["demo_cols"]
+                    X_tri = np.array([float(pat_row_num[c]) for c in tri_cols]).reshape(1, -1)
+
+                    if classifier_choice in tri_info["models"]:
+                        pred_stage = str(tri_info["models"][classifier_choice].predict(X_tri)[0])
+                    else:
+                        pred_stage = str(clf_models["Tri-Modal"].predict(X_tri)[0])
+
+                    display_mmse = round(float(reg_info["models"]["Tri-Modal"].predict(X_tri)[0]), 1)
+                    staging_subtitle = f"ML {classifier_choice} Prediction ({selected_pat})"
+                    mmse_subtitle = f"ML Predicted MMSE (Cohort Record: {int(pat_row['mmse'])}/30)"
+                else:
+                    pred_stage = str(pat_row["condition"])
+                    display_mmse = float(pat_row["mmse"])
+                    staging_subtitle = f"Cohort Clinical Record ({selected_pat})"
+                    mmse_subtitle = "Recorded MMSE Score"
+            else:
+                display_mmse = total_manual_mmse
+                staging_subtitle = "Clinical 10-Task MMSE Determination"
+                mmse_subtitle = "Score out of 27.0 Points"
+                if total_manual_mmse >= 22:
+                    pred_stage = "Healthy"
+                elif total_manual_mmse >= 17:
+                    pred_stage = "MCI"
+                else:
+                    pred_stage = "Dementia"
+
+            if pred_stage == "Healthy":
                 stage_color_badge = "green"
-            elif total_manual_mmse >= 17:
-                pred_stage = "MCI"
+            elif pred_stage == "MCI":
                 stage_color_badge = "orange"
             else:
-                pred_stage = "Dementia"
                 stage_color_badge = "red"
 
             # =============================================================
             # DISPLAY OUTPUT SECTIONS
             # =============================================================
             
-            # SECTION A: MMSE & COGNITIVE STAGING (OUT OF 27)
+            # SECTION A: MMSE & COGNITIVE STAGING
             st.markdown("#### 🧠 Cognitive Diagnostic Assessment")
             res_c1, res_c2 = st.columns(2)
             with res_c1:
                 st_icon = "🟢" if pred_stage == "Healthy" else ("🟡" if pred_stage == "MCI" else "🔴")
-                render_metric_card("Cognitive Staging", f"{st_icon} {pred_stage.upper()}", "Clinical 10-Task MMSE Determination", stage_color_badge)
+                render_metric_card("Cognitive Staging", f"{st_icon} {pred_stage.upper()}", staging_subtitle, stage_color_badge)
             with res_c2:
-                render_metric_card("Total MMSE Score", f"{total_manual_mmse}", "Score out of 27.0 Points", "blue")
+                render_metric_card("Total MMSE Score", f"{display_mmse}", mmse_subtitle, "blue")
 
             st.divider()
 
