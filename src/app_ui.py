@@ -217,12 +217,6 @@ with tab1:
 
             total_manual_mmse = q1_score + q2_score + q3_score + q4_score + q5_score + q6_score + q7_score + q8_score + q9_score + q10_score
 
-        # -------------------------------------------------------------
-        # FILE UPLOAD: EEG ONLY
-        # -------------------------------------------------------------
-        st.subheader("4. Electrophysiology Upload (Optional)")
-        eeg_upload = st.file_uploader("📈 Upload 8-Channel Raw EEG (.csv) [Optional]", type=["csv"])
-
         run_btn = st.button("🔍 Run Full Diagnostic & Dietary Assessment", type="primary", use_container_width=True)
 
     with col_results:
